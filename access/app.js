@@ -57,7 +57,7 @@
   root.classList.toggle('outcome-card',state.stage==='blocked');
   root.classList.toggle('success-card',state.stage==='final');
   if(state.stage==='loading')root.innerHTML=frame('<h1>Проверяем ссылку</h1><p class="lead">Это займёт несколько секунд</p>','',false);
-  if(state.stage==='blocked')root.innerHTML=`<section class="outcome-content"><h1>${escape(state.message||'Ссылка недействительна')}</h1><p class="lead">${escape(state.detail||'Если нужна помощь, напишите мне на почту.')}</p><a class="contact-link" href="mailto:sokolovamatrix@yandex.ru" target="_blank" rel="noopener noreferrer">Написать Екатерине <span aria-hidden="true">↗</span></a></section>`;
+  if(state.stage==='blocked')root.innerHTML=`<section class="outcome-content"><h1>${escape(state.message||'Ссылка недействительна')}</h1><p class="lead">${escape(state.detail||'Если нужна помощь, напишите мне на почту.')}</p><a class="contact-link" href="mailto:orders@sokolovamatrix.ru" target="_blank" rel="noopener noreferrer">Написать Екатерине <span aria-hidden="true">↗</span></a></section>`;
   if(state.stage==='gate')root.innerHTML=frame(`
    <p class="gate-time">
     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.5 2"/></svg>
@@ -82,7 +82,7 @@
    <div class="actions"><button class="primary" data-action="submit">Отправить анкету</button></div></section>`;
   if(state.stage==='sending')root.innerHTML=frame('<div class="status-center"><span class="kicker">ПОЧТИ ГОТОВО</span><h1>Отправляем ваши ответы</h1><p class="lead">Проверяем данные и передаём анкету на подготовку разбора</p><div class="send-progress" role="progressbar" aria-label="Отправка анкеты"><i></i></div><small>Обычно это занимает несколько секунд</small></div>','',false);
   if(state.stage==='submitError')root.innerHTML=frame(`<div class="status-center"><span class="kicker">НЕ УДАЛОСЬ ОТПРАВИТЬ</span><h1>Анкета сохранена</h1><p class="lead">${escape(state.error||'Попробуйте ещё раз позже')}</p><button class="secondary" data-action="back-to-summary">Вернуться к проверке</button></div>`,'',false);
-  if(state.stage==='final')root.innerHTML='<section class="outcome-content success-content"><div class="success-mark" aria-hidden="true"><span><svg viewBox="0 0 32 32"><path d="M7 17.2 13.1 23 25.5 9.5"/></svg></span></div><h1>Анкета отправлена</h1><p class="success-message">В течение 10 рабочих дней я пришлю вам PDF на почту, указанную при заказе. Если письмо не пришло, <a href="mailto:sokolovamatrix@yandex.ru">напишите мне</a>.</p></section>';
+  if(state.stage==='final')root.innerHTML='<section class="outcome-content success-content"><div class="success-mark" aria-hidden="true"><span><svg viewBox="0 0 32 32"><path d="M7 17.2 13.1 23 25.5 9.5"/></svg></span></div><h1>Анкета отправлена</h1><p class="success-message">В течение 10 рабочих дней я пришлю вам PDF на почту, указанную при заказе. Если письмо не пришло, <a href="mailto:orders@sokolovamatrix.ru">напишите мне</a>.</p></section>';
   if(state.error && state.stage!=='submitError'){
    const field=root.querySelector('#legal-consent, .field:placeholder-shown, [role="radio"]')||root.querySelector('.field');
    field?.focus({preventScroll:true});
