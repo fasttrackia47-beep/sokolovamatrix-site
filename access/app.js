@@ -57,7 +57,7 @@
   root.classList.toggle('outcome-card',state.stage==='blocked');
   root.classList.toggle('success-card',state.stage==='final');
   if(state.stage==='loading')root.innerHTML=frame('<h1>Проверяем ссылку</h1><p class="lead">Это займёт несколько секунд</p>','',false);
-  if(state.stage==='blocked')root.innerHTML=`<section class="outcome-content"><h1>${escape(state.message||'Ссылка недействительна')}</h1><p class="lead">${escape(state.detail||'Если это ошибка, напишите мне в Telegram — помогу разобраться.')}</p><a class="contact-link" href="https://t.me/Katerina1108" target="_blank" rel="noopener noreferrer">Написать в Telegram <span aria-hidden="true">↗</span></a></section>`;
+  if(state.stage==='blocked')root.innerHTML=`<section class="outcome-content"><h1>${escape(state.message||'Ссылка недействительна')}</h1><p class="lead">${escape(state.detail||'Если нужна помощь, напишите мне на почту.')}</p><a class="contact-link" href="mailto:sokolovamatrix@yandex.ru" target="_blank" rel="noopener noreferrer">Написать Екатерине <span aria-hidden="true">↗</span></a></section>`;
   if(state.stage==='gate')root.innerHTML=frame(`
    <p class="gate-time">
     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.5 2"/></svg>
@@ -82,7 +82,7 @@
    <div class="actions"><button class="primary" data-action="submit">Отправить анкету</button></div></section>`;
   if(state.stage==='sending')root.innerHTML=frame('<div class="status-center"><span class="kicker">ПОЧТИ ГОТОВО</span><h1>Отправляем ваши ответы</h1><p class="lead">Проверяем данные и передаём анкету на подготовку разбора</p><div class="send-progress" role="progressbar" aria-label="Отправка анкеты"><i></i></div><small>Обычно это занимает несколько секунд</small></div>','',false);
   if(state.stage==='submitError')root.innerHTML=frame(`<div class="status-center"><span class="kicker">НЕ УДАЛОСЬ ОТПРАВИТЬ</span><h1>Анкета сохранена</h1><p class="lead">${escape(state.error||'Попробуйте ещё раз позже')}</p><button class="secondary" data-action="back-to-summary">Вернуться к проверке</button></div>`,'',false);
-  if(state.stage==='final')root.innerHTML='<section class="outcome-content success-content"><div class="success-mark" aria-hidden="true"><span><svg viewBox="0 0 32 32"><path d="M7 17.2 13.1 23 25.5 9.5"/></svg></span></div><h1>Анкета отправлена</h1><p class="success-message">В течение нескольких дней разбор придёт на почту, которую вы указали при покупке. Если письмо не придёт, напишите мне через контакты на сайте<a href="https://www.sokolovamatrix.ru" target="_blank" rel="noopener noreferrer">www.sokolovamatrix.ru</a></p></section>';
+  if(state.stage==='final')root.innerHTML='<section class="outcome-content success-content"><div class="success-mark" aria-hidden="true"><span><svg viewBox="0 0 32 32"><path d="M7 17.2 13.1 23 25.5 9.5"/></svg></span></div><h1>Анкета отправлена</h1><p class="success-message">В течение 10 рабочих дней я пришлю вам PDF на почту, указанную при заказе. Если письмо не пришло, <a href="mailto:sokolovamatrix@yandex.ru">напишите мне</a>.</p></section>';
   if(state.error && state.stage!=='submitError'){
    const field=root.querySelector('#legal-consent, .field:placeholder-shown, [role="radio"]')||root.querySelector('.field');
    field?.focus({preventScroll:true});
@@ -100,13 +100,13 @@
  function submissionAnswers(){
   const address=`Форма обращения\n${state.address==='ты'?'На «ты»':'На «вы»'}`;
   const content=product.questions.map((question,index)=>`${questionTitle(index)}\n${answerText(index)}`);
-  return {q1:address,q2:content[0]||'Без дополнительного ответа',q3:content.slice(1).join('\n\n')||'Без дополнительного ответа',_consent:{accepted:true,version:'2026-11-15',documentUrl:'https://sokolovamatrix.ru/consent/'}};
+  return {q1:address,q2:content[0]||'Без дополнительного ответа',q3:content.slice(1).join('\n\n')||'Без дополнительного ответа',_consent:{accepted:true,version:'2026-12-23',documentUrl:'https://sokolovamatrix.ru/consent/'}};
  }
  function validDate(){const d=Number(state.day),m=Number(state.month),y=Number(state.year),date=new Date(Date.UTC(y,m-1,d)),now=new Date();return d>0&&m>0&&/^\d{4}$/.test(state.year)&&y>=1920&&y<=now.getFullYear()&&date.getUTCDate()===d&&date.getUTCMonth()+1===m&&date.getUTCFullYear()===y&&date<=now}
  async function checkToken(){
   if(preview){state.stage=['gate','date','address','question','summary','final'].includes(params.get('previewStage'))?params.get('previewStage'):'gate';state.question=Math.min(product.questions.length-1,Math.max(0,Number(params.get('previewQuestion'))||0));if(state.stage==='summary'){state.day='11';state.month='11';state.year='1990';state.address='вы';state.answers.forEach(answer=>answer.choice=0)}render();return}
   if(!token){state.stage='blocked';state.message='Ссылка недействительна';render();return}
-  try{const response=await fetch(`${api}/status?token=${encodeURIComponent(token)}`);const data=await response.json().catch(()=>({}));if(response.ok&&data.ok){state.product=data.productTitle||state.product;document.title=`Анкета «${state.product}»`;state.stage='gate'}else if(data.reason==='already_submitted'){state.stage='blocked';state.message='Анкета уже отправлена';state.detail='Вы уже заполнили анкету по этой ссылке. Повторять не нужно. Если это ошибка, напишите мне в Telegram — помогу разобраться.'}else if(data.reason==='not_paid'){state.stage='blocked';state.message='Оплата ещё не подтверждена';state.detail='Если вы уже оплатили разбор, напишите мне в Telegram — проверю платёж.'}else{state.stage='blocked';state.message='Ссылка недействительна';state.detail='Проверьте ссылку из бота. Если это ошибка, напишите мне в Telegram.'}}catch{state.stage='blocked';state.message='Не удалось проверить ссылку';state.detail='Попробуйте открыть её ещё раз чуть позже. Если не получится, напишите мне в Telegram.'}render()
+  try{const response=await fetch(`${api}/status?token=${encodeURIComponent(token)}`);const data=await response.json().catch(()=>({}));if(response.ok&&data.ok){state.product=data.productTitle||state.product;document.title=`Анкета «${state.product}»`;state.stage='gate'}else if(data.reason==='already_submitted'){state.stage='blocked';state.message='Анкета уже отправлена';state.detail='Вы уже заполнили анкету по этой ссылке. Повторять не нужно. Если нужна помощь, напишите мне на почту.'}else if(data.reason==='not_paid'){state.stage='blocked';state.message='Оплата ещё не подтверждена';state.detail='Если вы уже оплатили разбор, напишите мне на почту. Я проверю платёж.'}else{state.stage='blocked';state.message='Ссылка недействительна';state.detail='Проверьте ссылку из письма. Если это ошибка, напишите мне на почту.'}}catch{state.stage='blocked';state.message='Не удалось проверить ссылку';state.detail='Попробуйте открыть её ещё раз чуть позже. Если не получится, напишите мне на почту.'}render()
  }
  root.addEventListener('input',event=>{
   const target=event.target;
@@ -137,7 +137,7 @@
    state.stage='sending';render();
    if(preview){await new Promise(resolve=>setTimeout(resolve,900));state.stage='final';render();return}
    try{
-    const response=await fetch(`${api}/submit`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,dateOfBirth:isoDate(),answers:submissionAnswers(),consentAccepted:true,consentVersion:'2026-11-15'})});
+    const response=await fetch(`${api}/submit`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,dateOfBirth:isoDate(),answers:submissionAnswers(),consentAccepted:true,consentVersion:'2026-12-23'})});
     const data=await response.json().catch(()=>({}));
     if(response.ok&&data.ok)state.stage='final';
     else{state.error=data.message||(data.reason==='not_paid'?'Оплата ещё не подтверждена':data.reason==='date_mismatch'?'Дата рождения не совпадает с данными заказа':'Не удалось отправить анкету');state.stage='submitError'}
