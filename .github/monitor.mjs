@@ -64,7 +64,6 @@ async function failed(items) {
 
 const token = process.env.MONITOR_BOT_TOKEN?.trim();
 const recipient = process.env.MONITOR_CHAT_ID?.trim();
-const connect = process.env.CONNECT === 'true';
 const state = '.monitor-state';
 const output = (name, value) => appendFileSync(process.env.GITHUB_OUTPUT, name + '=' + value + '\n');
 
@@ -88,54 +87,22 @@ async function notify(failures) {
   try { last = readFileSync(state, 'utf8'); }
   catch (err) { if (err.code !== 'ENOENT') throw err; }
 
-  if (!token && !recipient && !connect) {
-    console.log('::warning::Telegram ещё не подключён');
-    return;
-  }
-  if (!token || !recipient) {
-    console.error('Telegram — отсутствует один из секретов');
+  if (!/^\d+:[\w-]{30,}$/.test(token || '') || !/^[1-9]\d{0,15}$/.test(recipient || '')) {
+    console.error('Telegram — требуется токен бота и числовой ID личного чата');
     throw new Error();
   }
-  let chat = recipient;
-  // Check enrollment on deployment. Only manual setup can send to a resolved username.
-  if ((connect || process.env.GITHUB_EVENT_NAME === 'push') && /^@[a-z0-9_]+$/i.test(recipient)) {
-    const updates = await telegram('getUpdates', { timeout: 0, allowed_updates: ['message'] });
-    const ids = new Set(updates.map(update => update.message).filter(m =>
-      m?.text === '/start' && m.chat.type === 'private' && m.chat.id === m.from?.id &&
-      !m.from.is_bot && '@' + m.from.username?.toLowerCase() === recipient.toLowerCase()
-    ).map(m => String(m.chat.id)));
-    if (ids.size !== 1) {
-      console.error(!updates.length ? 'Telegram — нет входящих обновлений' :
-        updates.some(u => u.message?.text === '/start') ? 'Telegram — нет однозначного совпадения получателя' :
-        'Telegram — нет команды /start');
-      throw new Error();
-    }
-    if (!connect) {
-      console.log('Telegram — личный чат подтверждён, ожидается ручное подключение');
-      return;
-    }
-    chat = [...ids][0];
-  }
-  if (!/^[1-9]\d{0,15}$/.test(chat)) {
-    console.error('Telegram — требуется ID личного чата');
-    throw new Error();
-  }
-  if (!connect && last === next) return;
+  if (last === next) return;
 
   const time = new Date().toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' }) + ' МСК';
   const lines = [];
-  if (connect) lines.push('🔔 Матрица · Мониторинг подключён', 'Проверяю раз в час. Напишу при сбое и восстановлении.');
   if (down) lines.push('🔴 Две проверки подряд не прошли', ...failures.map(([name]) => '• ' + name));
-  else lines.push(connect ? '🟢 Все проверки прошли' : '🟢 Сайт, оформление и анкеты снова доступны');
+  else lines.push('🟢 Сайт, оформление и анкеты снова доступны');
   lines.push(time);
-  if (chat !== recipient) lines.push('ID чата для настройки: ' + chat);
-  const sent = await telegram('sendMessage', { chat_id: chat, text: lines.join('\n') });
-  if (String(sent.chat.id) !== chat) throw new Error();
+  const sent = await telegram('sendMessage', { chat_id: recipient, text: lines.join('\n') });
+  if (String(sent.chat.id) !== recipient) throw new Error();
   console.log('Telegram подтвердил доставку в нужный чат');
-  if (next !== last) {
-    writeFileSync(state, next);
-    output('changed', true);
-  }
+  writeFileSync(state, next);
+  output('changed', true);
 }
 
 let failures = await failed(probes);
