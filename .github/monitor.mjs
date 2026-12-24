@@ -69,7 +69,13 @@ const state = '.monitor-state';
 const output = (name, value) => appendFileSync(process.env.GITHUB_OUTPUT, name + '=' + value + '\n');
 
 async function telegram(method, data) {
-  const response = await request('https://api.telegram.org/bot' + token + '/' + method, post(data));
+  const response = await request('https://api.telegram.org/bot' + token + '/' + method, post(data))
+    .catch(error => {
+      const reason = /^HTTP \d{3}$/.test(error.message) ? error.message :
+        error.name === 'TimeoutError' ? 'таймаут' : 'ошибка сети';
+      console.error('Telegram ' + method + ' — ' + reason);
+      throw new Error();
+    });
   const result = await response.json();
   if (!result.ok) throw new Error();
   return result.result;
@@ -86,19 +92,34 @@ async function notify(failures) {
     console.log('::warning::Telegram ещё не подключён');
     return;
   }
-  if (!token || !recipient) throw new Error();
+  if (!token || !recipient) {
+    console.error('Telegram — отсутствует один из секретов');
+    throw new Error();
+  }
   let chat = recipient;
-  // Only a manually requested setup may resolve the configured user by /start.
-  if (connect && /^@[a-z0-9_]+$/i.test(recipient)) {
+  // Check enrollment on deployment. Only manual setup can send to a resolved username.
+  if ((connect || process.env.GITHUB_EVENT_NAME === 'push') && /^@[a-z0-9_]+$/i.test(recipient)) {
     const updates = await telegram('getUpdates', { timeout: 0, allowed_updates: ['message'] });
     const ids = new Set(updates.map(update => update.message).filter(m =>
       m?.text === '/start' && m.chat.type === 'private' && m.chat.id === m.from?.id &&
       !m.from.is_bot && '@' + m.from.username?.toLowerCase() === recipient.toLowerCase()
     ).map(m => String(m.chat.id)));
-    if (ids.size !== 1) throw new Error();
+    if (ids.size !== 1) {
+      console.error(!updates.length ? 'Telegram — нет входящих обновлений' :
+        updates.some(u => u.message?.text === '/start') ? 'Telegram — нет однозначного совпадения получателя' :
+        'Telegram — нет команды /start');
+      throw new Error();
+    }
+    if (!connect) {
+      console.log('Telegram — личный чат подтверждён, ожидается ручное подключение');
+      return;
+    }
     chat = [...ids][0];
   }
-  if (!/^[1-9]\d{0,15}$/.test(chat)) throw new Error();
+  if (!/^[1-9]\d{0,15}$/.test(chat)) {
+    console.error('Telegram — требуется ID личного чата');
+    throw new Error();
+  }
   if (!connect && last === next) return;
 
   const time = new Date().toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' }) + ' МСК';
