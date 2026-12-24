@@ -158,6 +158,12 @@
     @keyframes line-in{from{opacity:0;transform:translateY(7px)}}
     @keyframes step-in{from{opacity:.12;transform:translateX(var(--shift))}}
     @media(prefers-reduced-motion:reduce){.send-progress i{animation:none}}
+    .client-name{margin:0 0 20px}
+    .client-name label{display:block;font-size:13px;font-weight:700}
+    .client-name .field{display:block;margin-top:8px;font-size:16px}
+    .client-name .field[aria-invalid]{border-color:var(--error)}
+    #name-error:empty{display:none}
+    @media(max-width:620px){.client-name .field{min-height:52px}}
   </style>
 </head>
 <body>
@@ -166,6 +172,6 @@
     <main class="card gate" id="form-root" aria-live="polite"></main>
   </div>
   <script>window.MATRIX_BASE='';window.MATRIX_PRODUCT_ID='money';window.MATRIX_PRODUCT_TITLE='Путь к деньгам';</script>
-  <script src="/access/app.js?v=42" defer></script>
+  <script src="/access/app.js?v=45" defer></script>
 </body>
 </html>

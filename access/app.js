@@ -33,7 +33,7 @@
   ]},
  };
  const product=catalogue[productId]||catalogue.money;
- const state={stage:'loading',product:window.MATRIX_PRODUCT_TITLE||product.title,day:'',month:'',year:'',address:'',question:0,answers:product.questions.map(()=>({choice:null,custom:''})),consent:false,error:'',message:'',detail:'',returnToSummary:false};
+ const state={stage:'loading',product:window.MATRIX_PRODUCT_TITLE||product.title,clientName:'',day:'',month:'',year:'',address:'',question:0,answers:product.questions.map(()=>({choice:null,custom:''})),consent:false,error:'',message:'',detail:'',returnToSummary:false};
  const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
  const totalSteps=2+product.questions.length;
  const questionTitle=index=>{
@@ -93,7 +93,7 @@
    <!-- <p class="gate-guidance">Выберите время, когда сможете спокойно ответить на вопросы. Их немного.</p> -->
    <p class="gate-guidance">${escape(product.intro)}${productId==='full'?'':' Ваши ответы помогут мне понять, чему уделить больше внимания в разборе'}</p>
    <button class="primary" data-action="enter">Открыть анкету</button>`);
-  if(state.stage==='date')root.innerHTML=frame(`<h1>Укажите дату рождения</h1><p class="lead">Дата нужна для расчёта Матрицы. Укажите день, месяц и год цифрами. Проверьте дату перед тем, как продолжить.</p><div class="date-grid"><label>День<input class="field" id="day" inputmode="numeric" maxlength="2" autocomplete="bday-day" placeholder="ДД" value="${escape(state.day)}"></label><label>Месяц<input class="field" id="month" inputmode="numeric" maxlength="2" autocomplete="bday-month" placeholder="ММ" value="${escape(state.month)}"></label><label>Год<input class="field" id="year" inputmode="numeric" maxlength="4" autocomplete="bday-year" placeholder="ГГГГ" value="${escape(state.year)}"></label><p class="error" role="alert" id="date-error"></p></div><button class="primary" data-action="date">${state.returnToSummary?'Сохранить':'Продолжить'}</button>`,'Шаг 1 из '+totalSteps);
+  if(state.stage==='date')root.innerHTML=frame(`<h1>Имя и дата рождения</h1><p class="lead">По дате рождения я рассчитаю Матрицу. Все поля обязательны.</p><div class="client-name"><label for="client-name">Как вас зовут?</label><input class="field" id="client-name" name="given-name" type="text" autocomplete="given-name" enterkeyhint="next" maxlength="100" required placeholder="Например, Анна" value="${escape(state.clientName)}"><p class="error" role="alert" id="name-error"></p></div><div class="date-grid"><label>День<input class="field" id="day" inputmode="numeric" maxlength="2" autocomplete="bday-day" placeholder="ДД" value="${escape(state.day)}"></label><label>Месяц<input class="field" id="month" inputmode="numeric" maxlength="2" autocomplete="bday-month" placeholder="ММ" value="${escape(state.month)}"></label><label>Год<input class="field" id="year" inputmode="numeric" maxlength="4" autocomplete="bday-year" placeholder="ГГГГ" value="${escape(state.year)}"></label><p class="error" role="alert" id="date-error"></p></div><button class="primary" data-action="date">${state.returnToSummary?'Сохранить':'Продолжить'}</button>`,'Шаг 1 из '+totalSteps);
   if(state.stage==='address')root.innerHTML=frame(`<h1>Как вам комфортнее, чтобы я обращалась?</h1><p class="lead">Так я буду обращаться к вам в разборе</p><div class="options" role="radiogroup" aria-label="Форма обращения">${[['ты','На «ты»'],['вы','На «вы»']].map(([value,label])=>`<button type="button" class="option address-option" role="radio" aria-checked="${state.address===value}" data-action="address-choice" data-value="${value}"><span class="address-label">${escape(label)}</span><b aria-hidden="true"></b></button>`).join('')}</div>${error()}<button class="primary" data-action="address">${state.returnToSummary?'Сохранить':'Продолжить'}</button>`,'Шаг 2 из '+totalSteps);
   if(state.stage==='question'){
    const q=product.questions[state.question],answer=state.answers[state.question];
@@ -101,8 +101,8 @@
    if(state.question===product.questions.length-1)growTextarea(root.querySelector('#custom'));
   }
   if(state.stage==='summary')root.innerHTML=`<section class="stage summary-stage"><h1>Всё верно?</h1>
-   <p class="lead">Проверьте дату рождения и ответы. Если нужно, исправьте их сейчас. После отправки изменить анкету уже не получится.</p>
-   <div class="summary">${summaryRow('Дата рождения',formatDate(),'date')}${summaryRow('Форма обращения',state.address==='ты'?'На «ты»':'На «вы»','address')}${product.questions.map((q,index)=>summaryRow(questionTitle(index),answerText(index),'question',index)).join('')}</div>
+   <p class="lead">Проверьте имя, дату рождения и ответы. Если нужно, исправьте их сейчас. После отправки изменить анкету уже не получится.</p>
+   <div class="summary">${summaryRow('Имя',state.clientName,'date')}${summaryRow('Дата рождения',formatDate(),'date')}${summaryRow('Форма обращения',state.address==='ты'?'На «ты»':'На «вы»','address')}${product.questions.map((q,index)=>summaryRow(questionTitle(index),answerText(index),'question',index)).join('')}</div>
    <label class="legal-consent"><input id="legal-consent" type="checkbox" ${state.consent?'checked':''}><span>Я даю <a href="/consent/" target="_blank" rel="noopener noreferrer">согласие на обработку персональных данных</a> и ознакомилась с <a href="/privacy/" target="_blank" rel="noopener noreferrer">Политикой</a>.</span></label>
    ${error()}
    <div class="actions"><button class="primary" data-action="submit">Отправить анкету</button></div></section>`;
@@ -127,7 +127,25 @@
  function submissionAnswers(){
   const address=`Форма обращения\n${state.address==='ты'?'На «ты»':'На «вы»'}`;
   const content=product.questions.map((question,index)=>`${questionTitle(index)}\n${answerText(index)}`);
-  return {q1:address,q2:content[0]||'Без дополнительного ответа',q3:content.slice(1).join('\n\n')||'Без дополнительного ответа',_consent:{accepted:true,version:'2026-12-23',documentUrl:'https://sokolovamatrix.ru/consent/'}};
+  return {clientName:state.clientName,q1:address,q2:content[0]||'Без дополнительного ответа',q3:content.slice(1).join('\n\n')||'Без дополнительного ответа',_consent:{accepted:true,version:'2026-12-25',documentUrl:'https://sokolovamatrix.ru/consent/'}};
+ }
+ function validClientName(value){
+  return typeof value==='string' && value.length<=100 && /\p{L}/u.test(value) && !/[\p{Cc}<>]/u.test(value);
+ }
+ function checkClientName(){
+  const field=root.querySelector('#client-name'),message=root.querySelector('#name-error');
+  if(validClientName(state.clientName)){
+   field.removeAttribute('aria-invalid');
+   field.removeAttribute('aria-describedby');
+   message.textContent='';
+   return true;
+  }
+  message.textContent=state.clientName.trim()?'Проверьте имя':'Укажите, как вас зовут';
+  field.setAttribute('aria-invalid','true');
+  field.setAttribute('aria-describedby','name-error');
+  field.focus();
+  message.scrollIntoView({block:'nearest'});
+  return false;
  }
  function birthDateIssue(){
   const day=Number(state.day),month=Number(state.month),year=Number(state.year);
@@ -164,12 +182,17 @@
   return false;
  }
  async function checkToken(){
-  if(preview){state.stage=['gate','date','address','question','summary','final'].includes(params.get('previewStage'))?params.get('previewStage'):'gate';state.question=Math.min(product.questions.length-1,Math.max(0,Number(params.get('previewQuestion'))||0));if(state.stage==='summary'){state.day='11';state.month='11';state.year='1990';state.address='вы';state.answers.forEach(answer=>answer.choice=0)}render();return}
+  if(preview){state.stage=['gate','date','address','question','summary','final'].includes(params.get('previewStage'))?params.get('previewStage'):'gate';state.question=Math.min(product.questions.length-1,Math.max(0,Number(params.get('previewQuestion'))||0));if(state.stage==='summary'){state.clientName='Анна';state.day='11';state.month='11';state.year='1990';state.address='вы';state.answers.forEach(answer=>answer.choice=0)}render();return}
   if(!token){state.stage='blocked';state.message='Ссылка недействительна';render();return}
   try{const response=await fetch(`${api}/status?token=${encodeURIComponent(token)}`);const data=await response.json().catch(()=>({}));if(response.ok&&data.ok){state.product=data.productTitle||state.product;document.title=`Анкета «${state.product}»`;state.stage='gate'}else if(data.reason==='already_submitted'){state.stage='blocked';state.message='Анкета уже отправлена';state.detail='Вы уже заполнили анкету по этой ссылке. Повторять не нужно. Если нужна помощь, напишите мне на почту.'}else if(data.reason==='not_paid'){state.stage='blocked';state.message='Оплата ещё не подтверждена';state.detail='Если вы уже оплатили разбор, напишите мне на почту. Я проверю платёж.'}else{state.stage='blocked';state.message='Ссылка недействительна';state.detail='Проверьте ссылку из письма. Если это ошибка, напишите мне на почту.'}}catch{state.stage='blocked';state.message='Не удалось проверить ссылку';state.detail='Попробуйте открыть её ещё раз чуть позже. Если не получится, напишите мне на почту.'}render()
  }
  root.addEventListener('input',event=>{
   const target=event.target;
+  if(target.id==='client-name'){
+   state.clientName=target.value;
+   if(!event.isComposing && target.hasAttribute('aria-invalid') && validClientName(state.clientName))checkClientName();
+   return;
+  }
   if(target.matches('.date-grid input')){
    const digits=target.value.replace(/\D/g,'');
    if(digits!==target.value){
@@ -194,6 +217,11 @@
   if(target.matches('.date-grid [aria-invalid]')&&target.value.length<target.maxLength)checkBirthDate(false);
  });
  root.addEventListener('keydown',event=>{
+  if(event.key==='Enter' && !event.isComposing && event.target.id==='client-name'){
+   event.preventDefault();
+   if(checkClientName())root.querySelector('#day').focus();
+   return;
+  }
   if(event.key==='Enter'&&event.target.matches('.date-grid input')){
    event.preventDefault();
    root.querySelector('[data-action="date"]').click();
@@ -203,26 +231,27 @@
  root.addEventListener('click',async event=>{const button=event.target.closest('[data-action]');if(!button)return;const action=button.dataset.action;state.error='';
   if(button.getAttribute('role')==='radio')root.querySelector('.error')?.remove();
   if(action==='enter'){state.returnToSummary=false;state.stage='date';render();return}
-  if(action==='date'){if(!checkBirthDate())return; if(state.returnToSummary){state.returnToSummary=false;state.stage='summary'}else state.stage='address';render();return}
+  if(action==='date'){if(!checkClientName()||!checkBirthDate())return;state.clientName=state.clientName.trim(); if(state.returnToSummary){state.returnToSummary=false;state.stage='summary'}else state.stage='address';render();return}
   if(action==='address-choice'){state.address=button.dataset.value;root.querySelectorAll('.option').forEach(option=>option.setAttribute('aria-checked',String(option===button)));return}
   if(action==='address'){if(!state.address)state.error='Выберите форму обращения.';else if(state.returnToSummary){state.returnToSummary=false;state.stage='summary'}else state.stage='question';render();return}
   if(action==='choice'){const answer=state.answers[state.question];answer.choice=Number(button.dataset.value);root.querySelectorAll('.option').forEach(option=>option.setAttribute('aria-checked',String(option===button)));return}
   if(action==='question'){if(!answerText(state.question))state.error=state.question===product.questions.length-1?'Выберите вариант или напишите ответ своими словами.':'Выберите вариант ответа.';else if(state.returnToSummary){state.returnToSummary=false;state.stage='summary'}else if(state.question<product.questions.length-1)state.question++;else state.stage='summary';render();return}
-  if(action==='edit-field'){state.returnToSummary=true;const target=button.dataset.target;if(target==='question'){state.question=Number(button.dataset.index)||0;state.stage='question'}else state.stage=target;render();return}
+  if(action==='edit-field'){state.returnToSummary=true;const target=button.dataset.target;if(target==='question'){state.question=Number(button.dataset.index)||0;state.stage='question'}else {if(target==='date')state.savedIdentity={clientName:state.clientName,day:state.day,month:state.month,year:state.year};state.stage=target}render();return}
   if(action==='back-to-summary'){state.returnToSummary=false;state.stage='summary';render();return}
   if(action==='submit'){
+   if(!validClientName(state.clientName)){state.stage='date';render();checkClientName();return}
    if(!state.consent){state.error='Подтвердите согласие на обработку персональных данных.';render();return}
    state.stage='sending';render();
    if(preview){await new Promise(resolve=>setTimeout(resolve,900));state.stage='final';render();return}
    try{
-    const response=await fetch(`${api}/submit`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,dateOfBirth:isoDate(),answers:submissionAnswers(),consentAccepted:true,consentVersion:'2026-12-23'})});
+    const response=await fetch(`${api}/submit`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,dateOfBirth:isoDate(),answers:submissionAnswers(),consentAccepted:true,consentVersion:'2026-12-25'})});
     const data=await response.json().catch(()=>({}));
     if(response.ok&&data.ok)state.stage='final';
     else{state.error=data.message||(data.reason==='not_paid'?'Оплата ещё не подтверждена':data.reason==='date_mismatch'?'Дата рождения не совпадает с данными заказа':'Не удалось отправить анкету');state.stage='submitError'}
    }catch{state.error='Проверьте интернет и попробуйте ещё раз';state.stage='submitError'}
    render();return
   }
-  if(action==='back'){if(state.returnToSummary){state.returnToSummary=false;state.stage='summary'}else if(state.stage==='date')state.stage='gate';else if(state.stage==='address')state.stage='date';else if(state.stage==='question'&&state.question===0)state.stage='address';else if(state.stage==='question')state.question--;else if(state.stage==='summary'){state.stage='question';state.question=product.questions.length-1}render()}
+  if(action==='back'){if(state.returnToSummary){if(state.stage==='date'&&state.savedIdentity)Object.assign(state,state.savedIdentity);state.returnToSummary=false;state.stage='summary'}else if(state.stage==='date')state.stage='gate';else if(state.stage==='address')state.stage='date';else if(state.stage==='question'&&state.question===0)state.stage='address';else if(state.stage==='question')state.question--;else if(state.stage==='summary'){state.stage='question';state.question=product.questions.length-1}render()}
  });
  render();checkToken();
 })();
