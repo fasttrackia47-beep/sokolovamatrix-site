@@ -178,9 +178,13 @@
     target.setSelectionRange(caret,caret);
    }
    state[target.id]=digits;
-   // Do not move focus halfway through a two-digit day or month.
-   if(target.hasAttribute('aria-invalid')&&digits.length===target.maxLength){
-    checkBirthDate(true,target);
+   if(event.isComposing||digits.length!==target.maxLength)return;
+   if(target.hasAttribute('aria-invalid')&&!checkBirthDate(true,target))return;
+   const nextId=target.id==='day'?'month':target.id==='month'?'year':null;
+   if(nextId&&document.activeElement===target&&Number(digits)>0&&Number(digits)<=(target.id==='day'?31:12)){
+    const next=root.querySelector('#'+nextId);
+    next.focus();
+    if(next.value)next.select();
    }
    return;
   }
