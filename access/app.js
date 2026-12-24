@@ -72,7 +72,7 @@
   resizeAnimation=root.animate([
    {height:height+'px',overflow:'hidden'},
    {height:target+'px',overflow:'hidden'}
-  ],{duration:240,easing:'cubic-bezier(.22,.85,.28,1)'});
+  ],{duration:480,easing:'cubic-bezier(.22,.85,.28,1)'});
  }
  function render(){
   const height=prepareStep();
