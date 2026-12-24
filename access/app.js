@@ -1,6 +1,6 @@
 (()=>{
  const root=document.querySelector('#form-root');
- const api='https://katya-matrix-sokolovamatrix.msk1.amvera.tech/api/form';
+ const api='https://pay.sokolovamatrix.ru/api/form';
  const params=new URLSearchParams(location.search);
  const token=(params.get('token')||'').trim();
  const preview=['127.0.0.1','localhost'].includes(location.hostname);
