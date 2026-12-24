@@ -99,6 +99,14 @@
     .stage .lead{max-width:none;text-wrap:pretty}
     .stage h1:focus,.outcome-content h1:focus{outline:none}
     .date-grid .field{font-size:16px}
+    .date-grid .field[aria-invalid]{border-color:var(--error)}
+    .date-grid .field[aria-invalid]:focus{box-shadow:0 0 0 3px rgb(163 63 59 / .12)}
+    #date-error{grid-column:1/-1;margin:0}
+    #date-error:empty{display:none}
+    @media(min-width:700px){
+      #date-error[data-field="month"]{grid-column:2/-1}
+      #date-error[data-field="year"]{grid-column:3/-1}
+    }
     .legal-consent{display:flex;align-items:flex-start;gap:12px;margin:24px 0 0;padding-top:22px;border-top:1px solid var(--line);font-size:14px;line-height:1.55;color:var(--body);cursor:pointer}
     .legal-consent input{appearance:none;flex:none;width:21px;height:21px;margin:0;border:1.5px solid #788592;border-radius:6px;background:#fff;cursor:pointer;transition:background-color .12s,border-color .12s,box-shadow .12s}
     .legal-consent input:checked{border-color:var(--accent);background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4.6 10.1 8.3 13.8 15.6 6.2' fill='none' stroke='white' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/19px no-repeat}
@@ -128,6 +136,32 @@
       .outcome-content>.lead{margin-bottom:24px}
       .summary-edit{min-height:44px;padding:0}
     }
+    /* The mark assembles once. Step transitions leave the navigation anchored. */
+    @media (prefers-reduced-motion:no-preference){
+      .logo{animation:brand-in 420ms cubic-bezier(.16,1,.3,1) backwards}
+      .logo svg{animation:mark-in 540ms cubic-bezier(.22,1.22,.36,1) backwards}
+      .logo rect:nth-child(2){transform-origin:20px 20px;animation:diamond-in 500ms cubic-bezier(.25,1.35,.4,1) backwards}
+      .logo circle{transform-origin:20px 20px;animation:point-in 240ms 160ms cubic-bezier(.18,1.45,.42,1) backwards}
+      .card[data-motion="intro"]{animation:sheet-in 410ms cubic-bezier(.18,1,.32,1) backwards}
+      [data-motion="intro"] .stage>*{animation:line-in 340ms 30ms cubic-bezier(.2,.85,.25,1) backwards}
+      [data-motion="intro"] .stage h1{animation-delay:65ms}
+      [data-motion="intro"] .gate-guidance{animation-delay:95ms}
+      [data-motion="intro"] .primary{animation-delay:125ms}
+      [data-motion="next"]{--shift:16px}
+      [data-motion="back"]{--shift:-16px}
+      :is([data-motion="next"],[data-motion="back"]) .stage{animation:step-in 260ms cubic-bezier(.18,.88,.26,1) backwards}
+      :is([data-motion="next"],[data-motion="back"]) .meta>span{animation:line-in 200ms ease-out backwards}
+      [data-motion] .stage:has(:focus-visible:not(h1)),[data-motion] .stage>:focus-visible:not(h1){animation:none}
+      body[data-stage="loading"] .card,body:not([data-stage]) .card:has(.order-content):not(:has(button)){animation:line-in 180ms 240ms ease-out backwards}
+    }
+    @keyframes brand-in{from{opacity:0;transform:translateY(-5px)}}
+    @keyframes mark-in{from{transform:rotate(-30deg) scale(.67)}}
+    @keyframes diamond-in{from{transform:rotate(0)}to{transform:rotate(45deg)}}
+    @keyframes point-in{from{transform:scale(0)}}
+    @keyframes sheet-in{from{opacity:0;transform:translateY(18px) scale(.987)}}
+    @keyframes line-in{from{opacity:0;transform:translateY(7px)}}
+    @keyframes step-in{from{opacity:.12;transform:translateX(var(--shift))}}
+    @media(prefers-reduced-motion:reduce){.send-progress i{animation:none}}
   </style>
 </head>
 <body>
@@ -136,6 +170,6 @@
     <main class="card gate" id="form-root" aria-live="polite"></main>
   </div>
   <script>window.MATRIX_BASE='';window.MATRIX_PRODUCT_ID='money';window.MATRIX_PRODUCT_TITLE='Путь к деньгам';</script>
-  <script src="/access/app.js?v=4" defer></script>
+  <script src="/access/app.js?v=38" defer></script>
 </body>
 </html>
