@@ -1,0 +1,53 @@
+name: Проверка сайта и оформления
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      connect:
+        description: Отправить одно тестовое сообщение при подключении Telegram
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - .github/monitor.mjs
+      - .github/workflows/monitor.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-monitor
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.repository == 'fasttrackia47-beep/sokolovamatrix-site' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+      - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: .monitor-state
+          key: matrix-state-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: matrix-state-v1-
+      - id: monitor
+        name: Проверить сайт и сообщить об изменениях
+        env:
+          MONITOR_BOT_TOKEN: ${{ secrets.MONITOR_BOT_TOKEN }}
+          MONITOR_CHAT_ID: ${{ secrets.MONITOR_CHAT_ID }}
+          CONNECT: ${{ github.event_name == 'workflow_dispatch' && inputs.connect }}
+        run: node .github/monitor.mjs
+      - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
+        if: steps.monitor.outputs.changed == 'true'
+        with:
+          path: .monitor-state
+          key: matrix-state-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Отметить подтверждённый сбой
+        if: steps.monitor.outputs.down == 'true'
+        run: exit 1
